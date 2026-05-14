@@ -1,0 +1,664 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>NEUROVIEW </title>
+ <link rel="icon" type="image/x-icon" href="images/ChatGPT_Image_14_de_mai._de_2026__08_44_04-removebg-preview (1).png">
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --bg:#000;
+  --s1:#0a0a0f;
+  --s2:#101016;
+  --s3:#16161e;
+  --blue:#1060b8;
+  --blue-m:#1878d8;
+  --blue-l:#3a9af5;
+  --teal:#0390d4;
+  --border:rgba(255,255,255,0.055);
+  --bb:rgba(16,96,184,0.28);
+  --text:#f0f0f5;
+  --muted:#7a7a8a;
+  --dim:#3a3a4a;
+  --r:16px;
+}
+
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;font-weight:300;line-height:1.65;overflow-x:hidden;cursor:none}
+
+/* ── CURSOR ── */
+#cur{position:fixed;width:9px;height:9px;border-radius:50%;background:var(--blue-l);pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:width .3s,height .3s,opacity .3s;mix-blend-mode:screen}
+#curR{position:fixed;width:34px;height:34px;border-radius:50%;border:1px solid rgba(58,154,245,.32);pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:all .14s ease}
+
+/* ── NAV ── */
+nav{position:fixed;top:0;left:0;right:0;z-index:600;padding:1rem 3.5rem;display:flex;align-items:center;justify-content:space-between;background:rgba(0,0,0,.7);backdrop-filter:blur(22px);border-bottom:1px solid var(--border);transition:background .4s}
+.nb img{height:60px;object-fit:contain;filter:drop-shadow(0 0 12px rgba(16,96,184,.4))}
+.nl{display:flex;gap:2.2rem;list-style:none}
+.nl a{color:var(--muted);text-decoration:none;font-size:.8rem;font-weight:400;letter-spacing:.045em;transition:color .3s}
+.nl a:hover{color:var(--text)}
+.nr{display:flex;gap:.75rem}
+.nbtn{padding:.45rem 1.3rem;border-radius:40px;font-family:'Inter',sans-serif;font-size:.78rem;font-weight:500;letter-spacing:.03em;cursor:pointer;transition:all .3s}
+.ng{background:transparent;color:var(--muted);border:1px solid var(--border)}
+.ng:hover{color:var(--text);border-color:rgba(255,255,255,.18)}
+.ns{background:var(--blue);color:#fff;border:none;box-shadow:0 0 18px rgba(16,96,184,.45)}
+.ns:hover{background:var(--blue-m);box-shadow:0 0 32px rgba(16,96,184,.7);transform:translateY(-1px)}
+
+/* ── HERO ── */
+#hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:6.5rem 2rem 3rem;position:relative;overflow:hidden;
+  background:radial-gradient(ellipse 75% 50% at 50% 0%,rgba(16,96,184,.14) 0%,transparent 65%),var(--bg)}
+.hgrid{position:absolute;inset:0;pointer-events:none;
+  background-image:linear-gradient(rgba(16,96,184,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(16,96,184,.035) 1px,transparent 1px);
+  background-size:55px 55px;mask-image:radial-gradient(ellipse at 50% 40%,rgba(0,0,0,.65) 0%,transparent 70%)}
+
+.hchip{display:inline-flex;align-items:center;gap:7px;padding:.35rem .95rem;border:1px solid var(--bb);border-radius:40px;background:rgba(16,96,184,.07);color:var(--blue-l);font-size:.68rem;font-weight:500;letter-spacing:.12em;text-transform:uppercase;margin-bottom:2rem;animation:fu .8s ease both}
+.hdot{width:5px;height:5px;border-radius:50%;background:var(--blue-l);animation:blink 2s ease-in-out infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+
+.hlogo{height: 200px;width:auto;margin-bottom:2.8rem;animation:fu .8s .05s ease both;filter:drop-shadow(0 0 28px rgba(16,96,184,.55))}
+
+.htitle{font-family:'Space Grotesk',sans-serif;font-size:clamp(2.8rem,8.5vw,7rem);font-weight:300;line-height:1.06;letter-spacing:-.035em;animation:fu .8s .1s ease both}
+.htitle strong{font-weight:600}
+.htitle .gr{background:linear-gradient(130deg,#3a9af5 0%,#1060b8 55%,#0390d4 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+
+.hsub{max-width:520px;margin:1.8rem auto 0;color:var(--muted);font-size:1rem;line-height:1.75;animation:fu .8s .18s ease both}
+
+.hact{display:flex;gap:.9rem;justify-content:center;margin-top:2.8rem;animation:fu .8s .25s ease both}
+.bp{padding:.88rem 2.4rem;background:var(--blue);color:#fff;border:none;border-radius:40px;font-family:'Inter',sans-serif;font-size:.88rem;font-weight:500;cursor:pointer;box-shadow:0 0 28px rgba(16,96,184,.5);transition:all .3s}
+.bp:hover{background:var(--blue-m);box-shadow:0 0 45px rgba(16,96,184,.7);transform:translateY(-2px)}
+.bo{padding:.88rem 2.4rem;background:transparent;color:var(--text);border:1px solid var(--border);border-radius:40px;font-family:'Inter',sans-serif;font-size:.88rem;cursor:pointer;transition:all .3s}
+.bo:hover{border-color:rgba(255,255,255,.22)}
+
+.hprod{position:relative;margin-top:4.5rem;max-width:860px;width:100%;animation:fu .9s .32s ease both}
+.hprod img{width:100%;border-radius:22px;border:1px solid var(--border);box-shadow:0 40px 100px rgba(0,0,0,.85),0 0 55px rgba(16,96,184,.12);transition:transform .7s ease}
+.hprod:hover img{transform:scale(1.012) translateY(-5px)}
+
+.fb{position:absolute;background:rgba(8,8,14,.88);backdrop-filter:blur(14px);border:1px solid var(--bb);border-radius:11px;padding:.58rem .95rem;font-size:.68rem;font-weight:500;color:var(--text);letter-spacing:.04em;white-space:nowrap}
+.fb span{color:var(--blue-l);display:block;font-size:.85rem;font-weight:600;margin-bottom:1px}
+.fb1{top:20%;left:-44px;animation:fla 4s ease-in-out infinite}
+.fb2{top:56%;right:-40px;animation:flb 4.5s ease-in-out infinite}
+.fb3{bottom:16%;left:7%;animation:fla 5s ease-in-out infinite .5s}
+@keyframes fla{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes flb{0%,100%{transform:translateY(0)}50%{transform:translateY(10px)}}
+@keyframes fu{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── STATS ── */
+.stats{background:var(--s1);border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:2.5rem 4rem;display:flex;justify-content:center;gap:5rem;flex-wrap:wrap}
+.stat{text-align:center}
+.sn{font-family:'Space Grotesk',sans-serif;font-size:2.1rem;font-weight:600;background:linear-gradient(130deg,#3a9af5,#1060b8);-webkit-background-clip:text;-webkit-text-fill-color:transparent;display:block}
+.sl{font-size:.7rem;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;margin-top:.2rem}
+
+/* ── LAYOUT ── */
+.wrap{padding:7rem 4rem;max-width:1280px;margin:0 auto}
+.sc{font-size:.65rem;font-weight:500;letter-spacing:.15em;text-transform:uppercase;color:var(--blue-l);margin-bottom:.9rem;display:block;font-family:'Space Grotesk',sans-serif}
+.st{font-family:'Space Grotesk',sans-serif;font-size:clamp(1.9rem,3.8vw,3.2rem);font-weight:300;line-height:1.12;letter-spacing:-.025em;max-width:540px}
+.st strong{font-weight:600}
+.sdesc{color:var(--muted);font-size:.92rem;line-height:1.82;margin-top:1.4rem;max-width:540px}
+
+/* ── PROBLEMA / MISSÃO ── */
+#missao{background:var(--s1)}
+.missao-g{max-width:1280px;margin:0 auto;padding:7rem 4rem;display:grid;grid-template-columns:1fr 1fr;gap:6rem;align-items:center}
+.missao-text .st{max-width:none}
+.missao-text p{color:var(--muted);font-size:.93rem;line-height:1.82;margin-top:1.3rem}
+.missao-text p+p{margin-top:1rem}
+.missao-vis{display:flex;align-items:center;justify-content:center;position:relative}
+.missao-ring{width:280px;height:280px;border-radius:50%;border:1px solid var(--bb);display:flex;align-items:center;justify-content:center;position:relative}
+.missao-ring::before,.missao-ring::after{content:'';position:absolute;border-radius:50%;border:1px solid rgba(16,96,184,.1);animation:rpulse 3.5s ease-in-out infinite}
+.missao-ring::before{width:340px;height:340px;animation-delay:0s}
+.missao-ring::after{width:400px;height:400px;animation-delay:.8s}
+@keyframes rpulse{0%,100%{opacity:.5;transform:scale(1)}50%{opacity:1;transform:scale(1.02)}}
+.missao-icon{animation:flt 4.5s ease-in-out infinite}
+@keyframes flt{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+
+/* ── PRODUTO ── */
+#produto{background:var(--bg)}
+.prod-g{max-width:1280px;margin:0 auto;padding:7rem 4rem;display:grid;grid-template-columns:1fr 1fr;gap:6rem;align-items:center}
+.prod-img{position:relative}
+.prod-img img{width:100%;border-radius:22px;border:1px solid var(--border);box-shadow:0 30px 80px rgba(0,0,0,.75),0 0 40px rgba(16,96,184,.1)}
+.pglow{position:absolute;width:80%;height:50%;bottom:-28px;left:10%;background:radial-gradient(ellipse,rgba(16,96,184,.22) 0%,transparent 70%);filter:blur(20px);pointer-events:none;animation:gp 4s ease-in-out infinite}
+@keyframes gp{0%,100%{opacity:.55}50%{opacity:1}}
+.pdesc{color:var(--muted);font-size:.93rem;line-height:1.82;margin:1.4rem 0 2.4rem}
+.slist{display:flex;flex-direction:column;gap:.85rem}
+.si{display:flex;align-items:center;gap:13px;padding:.9rem 1.1rem;background:var(--s2);border:1px solid var(--border);border-radius:12px;transition:border-color .3s,background .3s}
+.si:hover{border-color:var(--bb);background:rgba(16,96,184,.04)}
+.siico{width:34px;height:34px;flex-shrink:0;border-radius:8px;background:rgba(16,96,184,.1);display:flex;align-items:center;justify-content:center}
+.siico svg{width:16px;height:16px;stroke:var(--blue-l);fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.sin{font-size:.82rem;font-weight:500}
+.siv{font-size:.72rem;color:var(--muted);margin-top:1px}
+
+/* ── VERSÕES ── */
+#versoes{background:var(--s1)}
+.ver-g{display:grid;grid-template-columns:1fr 1fr;gap:1.4rem;margin-top:3.5rem}
+.ver-card{background:var(--s2);border:1px solid var(--border);border-radius:var(--r);padding:2.4rem;position:relative;overflow:hidden;transition:border-color .4s,transform .4s}
+.ver-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--blue),transparent);opacity:0;transition:opacity .4s}
+.ver-card:hover{border-color:var(--bb);transform:translateY(-4px)}
+.ver-card:hover::before{opacity:1}
+.ver-tag{font-family:'Space Grotesk',sans-serif;font-size:.6rem;font-weight:600;letter-spacing:.15em;text-transform:uppercase;color:var(--dim);margin-bottom:1.4rem;display:block}
+.ver-num{font-family:'Space Grotesk',sans-serif;font-size:2.5rem;font-weight:700;background:linear-gradient(130deg,#3a9af5,#1060b8);-webkit-background-clip:text;-webkit-text-fill-color:transparent;line-height:1;margin-bottom:.8rem}
+.ver-t{font-size:1.05rem;font-weight:500;margin-bottom:.6rem;letter-spacing:-.01em}
+.ver-d{font-size:.84rem;color:var(--muted);line-height:1.75}
+.ver-chips{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:1.4rem}
+.vc{padding:.25rem .7rem;border-radius:20px;background:rgba(16,96,184,.08);border:1px solid rgba(16,96,184,.2);font-size:.65rem;color:var(--blue-l);letter-spacing:.05em}
+
+/* ── COMO FUNCIONA ── */
+#como{background:var(--bg)}
+.flow{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;margin-top:3.5rem}
+.fc{background:var(--s1);padding:2.4rem 2rem;position:relative;overflow:hidden;transition:background .4s}
+.fc::after{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% -10%,rgba(16,96,184,.07) 0%,transparent 60%);opacity:0;transition:opacity .4s}
+.fc:hover{background:var(--s2)}
+.fc:hover::after{opacity:1}
+.fc:hover .fi{transform:translateY(-5px);box-shadow:0 8px 24px rgba(16,96,184,.28)}
+.fstep{font-family:'Space Grotesk',sans-serif;font-size:.62rem;color:rgba(58,154,245,.45);letter-spacing:.12em;font-weight:500;margin-bottom:1.6rem}
+.fi{width:46px;height:46px;border-radius:13px;background:linear-gradient(135deg,rgba(16,96,184,.13),rgba(3,144,212,.07));border:1px solid rgba(16,96,184,.2);display:flex;align-items:center;justify-content:center;margin-bottom:1.6rem;transition:all .4s cubic-bezier(.34,1.56,.64,1)}
+.fi svg{width:19px;height:19px;stroke:var(--blue-l);fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.ft{font-size:1rem;font-weight:500;margin-bottom:.45rem;letter-spacing:-.01em}
+.fd{font-size:.83rem;color:var(--muted);line-height:1.7}
+
+/* ── PLANOS ── */
+#planos{background:var(--s1)}
+.plan-g{display:grid;grid-template-columns:1fr 1fr;gap:1.4rem;margin-top:3.5rem}
+.plan{border:1px solid var(--border);border-radius:var(--r);padding:2.5rem;position:relative;overflow:hidden;transition:border-color .4s}
+.plan-free{background:var(--s2)}
+.plan-free:hover{border-color:var(--bb)}
+.plan-prem{background:linear-gradient(160deg,rgba(16,96,184,.12) 0%,rgba(3,144,212,.06) 100%);border-color:var(--bb)}
+.plan-prem::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--blue-l),transparent)}
+.plan-badge{display:inline-block;padding:.25rem .75rem;border-radius:20px;font-size:.65rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;margin-bottom:1.6rem}
+.pb-free{background:rgba(255,255,255,.06);color:var(--muted)}
+.pb-prem{background:rgba(16,96,184,.18);color:var(--blue-l);border:1px solid var(--bb)}
+.plan-price{font-family:'Space Grotesk',sans-serif;font-size:2.8rem;font-weight:700;line-height:1;margin-bottom:.4rem}
+.pp-free{color:var(--text)}
+.pp-prem{background:linear-gradient(130deg,#3a9af5,#0390d4);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.plan-sub{font-size:.8rem;color:var(--muted);margin-bottom:2rem}
+.plan-list{list-style:none;display:flex;flex-direction:column;gap:.85rem}
+.plan-list li{display:flex;align-items:flex-start;gap:10px;font-size:.85rem;color:var(--muted)}
+.plan-list li svg{width:15px;height:15px;stroke:var(--blue-l);fill:none;stroke-width:2;stroke-linecap:round;flex-shrink:0;margin-top:2px}
+.plan-btn{width:100%;margin-top:2rem;padding:.9rem;border-radius:40px;font-family:'Inter',sans-serif;font-size:.88rem;font-weight:500;cursor:pointer;transition:all .3s;letter-spacing:.03em}
+.pb-f{background:transparent;color:var(--text);border:1px solid var(--border)}
+.pb-f:hover{border-color:rgba(255,255,255,.22)}
+.pb-p{background:var(--blue);color:#fff;border:none;box-shadow:0 0 24px rgba(16,96,184,.45)}
+.pb-p:hover{background:var(--blue-m);box-shadow:0 0 40px rgba(16,96,184,.65)}
+
+/* ── INTEGRANTES ── */
+#equipe{background:var(--bg)}
+.team-g{display:grid;grid-template-columns:repeat(5,1fr);gap:1rem;margin-top:3.5rem}
+.tm{background:var(--s1);border:1px solid var(--border);border-radius:14px;padding:1.6rem 1.2rem;text-align:center;transition:border-color .3s,transform .3s}
+.tm:hover{border-color:var(--bb);transform:translateY(-4px)}
+.tm-av{width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,rgba(16,96,184,.25),rgba(3,144,212,.15));border:1px solid var(--bb);margin:0 auto 1rem;display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk',sans-serif;font-size:1.1rem;font-weight:600;color:var(--blue-l)}
+.tm-n{font-size:.82rem;font-weight:500;line-height:1.4}
+.tm-r{font-size:.7rem;color:var(--muted);margin-top:.3rem}
+
+/* ── TECH STACK ── */
+#tech{background:var(--s1)}
+.tech-g{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-top:3.5rem}
+.tech-card{background:var(--s2);border:1px solid var(--border);border-radius:14px;padding:1.6rem 1.4rem;transition:border-color .3s}
+.tech-card:hover{border-color:var(--bb)}
+.tech-ico{width:40px;height:40px;border-radius:10px;background:rgba(16,96,184,.09);border:1px solid rgba(16,96,184,.2);display:flex;align-items:center;justify-content:center;margin-bottom:1.2rem}
+.tech-ico svg{width:18px;height:18px;stroke:var(--blue-l);fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.tech-n{font-size:.88rem;font-weight:500;margin-bottom:.35rem}
+.tech-d{font-size:.76rem;color:var(--muted);line-height:1.6}
+
+/* ── CTA ── */
+#cta{text-align:center;padding:9rem 2rem;
+  background:radial-gradient(ellipse 65% 55% at 50% 50%,rgba(16,96,184,.09) 0%,transparent 70%),var(--bg);
+  position:relative;overflow:hidden}
+.cta-grid{position:absolute;inset:0;pointer-events:none;
+  background-image:linear-gradient(rgba(16,96,184,.022) 1px,transparent 1px),linear-gradient(90deg,rgba(16,96,184,.022) 1px,transparent 1px);
+  background-size:48px 48px;mask-image:radial-gradient(ellipse at center,rgba(0,0,0,.8) 0%,transparent 65%)}
+.ctalogo{height:200px;margin-bottom:2.8rem;opacity:.85;filter:drop-shadow(0 0 18px rgba(16,96,184,.5))}
+.ctat{font-family:'Space Grotesk',sans-serif;font-size:clamp(2.4rem,5.5vw,5rem);font-weight:300;letter-spacing:-.03em;line-height:1.1;position:relative;z-index:1}
+.ctat strong{font-weight:600;background:linear-gradient(130deg,#3a9af5,#1060b8);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.ctas{color:var(--muted);margin:1.4rem auto 2.8rem;max-width:420px;font-size:.96rem;position:relative;z-index:1}
+#cta .bp{position:relative;z-index:1;font-size:.96rem;padding:1.05rem 2.8rem}
+
+/* ── FOOTER ── */
+footer{background:var(--s1);border-top:1px solid var(--border);padding:3rem 4rem}
+.ft{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:2.4rem;padding-bottom:2.4rem;border-bottom:1px solid var(--border);flex-wrap:wrap;gap:2rem}
+.fb2 img{height:24px;opacity:.8}
+.fb2 p{font-size:.76rem;color:var(--muted);margin-top:.75rem;max-width:200px;line-height:1.6}
+.fcols{display:flex;gap:4rem;flex-wrap:wrap}
+.fcol h4{font-size:.68rem;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:.9rem}
+.fcol ul{list-style:none;display:flex;flex-direction:column;gap:.55rem}
+.fcol a{font-size:.78rem;color:var(--dim);text-decoration:none;transition:color .3s}
+.fcol a:hover{color:var(--text)}
+.fbot{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem}
+.fcopy{font-size:.7rem;color:var(--dim)}
+.flinks{display:flex;gap:1.4rem}
+.flinks a{font-size:.7rem;color:var(--dim);text-decoration:none;transition:color .3s}
+.flinks a:hover{color:var(--muted)}
+
+/* ── REVEAL ── */
+.rv{opacity:0;transform:translateY(28px);transition:opacity .7s ease,transform .7s ease}
+.rv.on{opacity:1;transform:translateY(0)}
+.d1{transition-delay:.1s}.d2{transition-delay:.2s}.d3{transition-delay:.3s}.d4{transition-delay:.4s}.d5{transition-delay:.5s}
+
+/* ── RESPONSIVE ── */
+@media(max-width:1024px){
+  .missao-g,.prod-g{grid-template-columns:1fr}
+  .missao-vis{display:none}
+  .flow{grid-template-columns:1fr 1fr}
+  .tech-g{grid-template-columns:1fr 1fr}
+  .team-g{grid-template-columns:repeat(3,1fr)}
+  .plan-g,.ver-g{grid-template-columns:1fr}
+}
+@media(max-width:768px){
+  nav{padding:1rem 1.5rem}
+  .nl{display:none}
+  .wrap,.missao-g,.prod-g{padding:4rem 1.5rem}
+  .stats{gap:2rem;padding:2rem 1.5rem}
+  footer{padding:2.5rem 1.5rem}
+  .flow{grid-template-columns:1fr}
+  .tech-g{grid-template-columns:1fr 1fr}
+  .team-g{grid-template-columns:1fr 1fr}
+  .fb1,.fb2,.fb3{display:none}
+}
+</style>
+</head>
+<body>
+
+<div id="cur"></div>
+<div id="curR"></div>
+
+<!-- ═══ NAV ═══ -->
+<nav id="nav">
+  <a class="nb" href="#"><img src="images/ChatGPT_Image_14_de_mai._de_2026__08_44_04-removebg-preview (1).png" alt="NEUROVIEW"/></a>
+  <ul class="nl">
+    <li><a href="#missao">Missão</a></li>
+    <li><a href="#produto">Produto</a></li>
+    <li><a href="#versoes">Versões</a></li>
+    <li><a href="#como">Como funciona</a></li>
+    <li><a href="#planos">Planos</a></li>
+    <li><a href="#equipe">Equipe</a></li>
+  </ul>
+  <div class="nr">
+    <button class="nbtn ng">Saiba mais</button>
+    <button class="nbtn ns">Conhecer o projeto →</button>
+  </div>
+</nav>
+
+<!-- ═══ HERO ═══ -->
+<section id="hero">
+  <div class="hgrid"></div>
+  <img class="hlogo" src="images/ChatGPT_Image_14_de_mai._de_2026__08_44_04-removebg-preview (1).png" width=150px alt="NEUROVIEW"/>
+  <h1 class="htitle">Autonomia para<br/><strong class="gr">quem mais importa</strong></h1>
+  <p class="hsub">Óculos sensorial inteligente com IA, visão computacional e áudio em tempo real. Desenvolvido para ampliar a independência de pessoas com deficiência visual.</p>
+  <div class="hact">
+    <button class="bp">Ver o dispositivo</button>
+    <button class="bo">Ler a documentação</button>
+  </div>
+  <div class="hprod">
+    <img src="images/ChatGPT Image 13 de mai. de 2026, 10_35_14.png" alt="NEUROVIEW Device"/>
+    <div class="fb fb1"><span>ESP32-CAM</span>Visão computacional</div>
+    <div class="fb fb2"><span>IA em tempo real</span>Reconhece objetos</div>
+    <div class="fb fb3"><span>Áudio imediato</span>Alerta por voz</div>
+  </div>
+</section>
+
+<!-- ═══ STATS ═══ -->
+<div class="stats">
+  <div class="stat"><span class="sn" data-t="2" data-d="0">0</span><span class="sl">Versões desenvolvidas</span></div>
+  <div class="stat"><span class="sn" data-t="2" data-d="0">0</span><span class="sl">Sensores ultrassônicos</span></div>
+  <div class="stat"><span class="sn" data-t="5" data-d="0">0</span><span class="sl">Integrantes no projeto</span></div>
+  <div class="stat"><span class="sn" data-t="100" data-d="0">0</span><span class="sl">% on-device na V1</span></div>
+</div>
+
+<!-- ═══ MISSÃO ═══ -->
+<section id="missao">
+  <div class="missao-g">
+    <div class="missao-text">
+      <span class="sc rv">Missão</span>
+      <h2 class="st rv">Tecnologia a serviço<br/><strong>da inclusão.</strong></h2>
+      <p class="rv">O NeuroView nasceu de uma necessidade real: a bengala tradicional, embora essencial, não identifica obstáculos elevados nem reconhece objetos ao redor. Isso faz com que muitos perigos passem despercebidos, comprometendo a confiança, a mobilidade e a autonomia de milhões de pessoas com deficiência visual.</p>
+      <p class="rv">Para transformar essa realidade, o NeuroView integra hardware embarcado, inteligência artificial, comunicação sem fio e aplicativo mobile em um único ecossistema. O resultado é uma percepção ampliada do ambiente, entregue ao usuário de forma discreta, acessível e altamente eficaz.</p>
+      <p class="rv">Como empresa, o NeuroView tem o compromisso de desenvolver soluções tecnológicas que ampliem a autonomia e a segurança de pessoas com deficiência visual. Unimos inovação, pesquisa e engenharia avançada para criar produtos acessíveis, inteligentes e verdadeiramente transformadores. Nosso propósito é claro: colocar a tecnologia a serviço da inclusão e gerar impacto real na vida das pessoas.</p>
+    </div>
+    <div class="missao-vis rv">
+      <div class="missao-ring">
+        <div class="missao-icon">
+          <svg width="110" height="110" viewBox="0 0 110 110" fill="none">
+            <!-- Eye outline -->
+            <ellipse cx="55" cy="55" rx="42" ry="28" stroke="rgba(58,154,245,0.35)" stroke-width="1.5"/>
+            <!-- Iris -->
+            <circle cx="55" cy="55" r="16" stroke="rgba(58,154,245,0.6)" stroke-width="1.5">
+              <animate attributeName="r" values="16;19;16" dur="3s" repeatCount="indefinite"/>
+            </circle>
+            <!-- Pupil -->
+            <circle cx="55" cy="55" r="7" fill="rgba(58,154,245,0.4)">
+              <animate attributeName="opacity" values="0.4;0.9;0.4" dur="2s" repeatCount="indefinite"/>
+            </circle>
+            <!-- Scan line -->
+            <line x1="13" y1="55" x2="97" y2="55" stroke="rgba(58,154,245,0.2)" stroke-width="1" stroke-dasharray="4 3">
+              <animate attributeName="stroke-dashoffset" values="0;-28" dur="1.8s" repeatCount="indefinite"/>
+            </line>
+            <!-- Corner marks -->
+            <path d="M20 42 L13 42 L13 55" stroke="rgba(58,154,245,0.5)" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+            <path d="M90 42 L97 42 L97 55" stroke="rgba(58,154,245,0.5)" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+            <!-- Sound waves right -->
+            <path d="M76 48 Q82 55 76 62" stroke="rgba(3,144,212,0.4)" stroke-width="1.5" fill="none" stroke-linecap="round">
+              <animate attributeName="stroke-opacity" values="0.4;0.9;0.4" dur="1.5s" repeatCount="indefinite"/>
+            </path>
+            <path d="M82 44 Q91 55 82 66" stroke="rgba(3,144,212,0.25)" stroke-width="1.5" fill="none" stroke-linecap="round">
+              <animate attributeName="stroke-opacity" values="0.25;0.7;0.25" dur="1.5s" repeatCount="indefinite" begin="0.3s"/>
+            </path>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ PRODUTO ═══ -->
+<section id="produto">
+  <div class="prod-g">
+    <div class="prod-img rv">
+      <img src="images/ChatGPT Image 13 de mai. de 2026, 10_35_14.png" alt="NEUROVIEW — Óculos Sensorial"/>
+      <div class="pglow"></div>
+    </div>
+    <div>
+      <span class="sc rv">Hardware</span>
+      <h2 class="st rv">O dispositivo<br/><strong>em detalhe.</strong></h2>
+      <p class="pdesc rv">O NeuroView utiliza uma estrutura de óculos convencional com um módulo lateral discreto, onde ficam a câmera e o case eletrônico. Esse módulo integra a ESP32-CAM, bateria, placa de controle e carregamento, mantendo o design leve e confortável. A câmera capta o ambiente em tempo real e envia o vídeo ao aplicativo, que utiliza IA para identificar objetos e fornecer o retorno sonoro por fone Bluetooth.</p>
+      <div class="slist">
+        <div class="si rv d1">
+          <div class="siico"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M8 12h.01M12 12h.01M16 12h.01"/></svg></div>
+          <div><div class="sin">ESP32-CAM</div><div class="siv">Microcontrolador com câmera integrada — transmite vídeo via Wi-Fi AP</div></div>
+        </div>
+        <div class="si rv d3">
+          <div class="siico"><svg viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg></div>
+          <div><div class="sin">Fone Bluetooth — Saída de Áudio</div><div class="siv">Retorno sonoro imediato com identificação do objeto detectado</div></div>
+        </div>
+        <div class="si rv d4">
+          <div class="siico"><svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg></div>
+          <div><div class="sin">App Android + Banco de dados</div><div class="siv">Recebe o vídeo, processa IA e armazena cadastro e logs do dispositivo</div></div>
+        </div>
+        <div class="si rv d5">
+          <div class="siico"><svg viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1" fill="currentColor"/></svg></div>
+          <div><div class="sin">Bateria de 3000mAh</div><div class="siv">Autonomia portátil com módulo de carregamento integrado à armação</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ VERSÕES ═══ -->
+<div class="wrap" id="versoes" style="background:var(--s1)">
+  <div class="rv"><span class="sc">Evolução do projeto</span><h2 class="st">De protótipo a<br/><strong>sistema inteligente.</strong></h2></div>
+  <div class="ver-g">
+    <div class="ver-card rv d2">
+      <span class="ver-tag">Versão atual</span>
+      <div class="ver-num">V1</div>
+      <div class="ver-t">Sistema Inteligente com IA</div>
+      <div class="ver-d">Baseada em ESP32-CAM com transmissão de vídeo via Wi-Fi em modo Access Point. O celular recebe as imagens, processa com modelo de IA para detecção de objetos e devolve a informação em áudio. Integra aplicativo Android, Firebase para cadastro de dispositivos e sensores ultrassônicos nas extremidades.</div>
+      <div class="ver-chips">
+        <span class="vc">ESP32-CAM</span>
+        <span class="vc">IA Mobile</span>
+        <span class="vc">Firebase</span>
+        <span class="vc">Wi-Fi AP</span>
+        <span class="vc">App Android</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ COMO FUNCIONA ═══ -->
+<div class="wrap" id="como">
+  <div class="rv"><span class="sc">Funcionamento</span><h2 class="st">Do sinal ao áudio<br/><strong>em instantes.</strong></h2></div>
+  <div class="flow">
+    <div class="fc rv">
+      <div class="fstep">01 / CAPTURA</div>
+      <div class="fi"><svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></div>
+      <div class="ft">Captura de imagem</div>
+      <div class="fd">A câmera ESP32-CAM captura continuamente o ambiente à frente do usuário enquanto os sensores ultrassônicos medem distâncias laterais.</div>
+    </div>
+    <div class="fc rv d1">
+      <div class="fstep">02 / TRANSMISSÃO</div>
+      <div class="fi"><svg viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1" fill="currentColor"/></svg></div>
+      <div class="ft">Transmissão Wi-Fi</div>
+      <div class="fd">O ESP32 transmite o fluxo de vídeo para o celular via rede Wi-Fi própria em modo Access Point — sem depender de infraestrutura externa.</div>
+    </div>
+    <div class="fc rv d2">
+      <div class="fstep">03 / PROCESSAMENTO</div>
+      <div class="fi"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M15 2v2M9 2v2M15 20v2M9 20v2M2 15h2M2 9h2M20 15h2M20 9h2"/></svg></div>
+      <div class="ft">IA no celular</div>
+      <div class="fd">O aplicativo Android processa os quadros de vídeo com um modelo de inteligência artificial treinado para detecção e classificação de objetos.</div>
+    </div>
+    <div class="fc rv">
+      <div class="fstep">04 / IDENTIFICAÇÃO</div>
+      <div class="fi"><svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg></div>
+      <div class="ft">Reconhecimento</div>
+      <div class="fd">O modelo identifica o objeto detectado e classifica a ameaça, preparando a resposta adequada ao contexto de mobilidade do usuário.</div>
+    </div>
+    <div class="fc rv d1">
+      <div class="fstep">05 / RETORNO</div>
+      <div class="fi"><svg viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg></div>
+      <div class="ft">Alerta por áudio</div>
+      <div class="fd">O resultado é convertido em áudio via módulo MP3 e entregue ao usuário de forma clara e imediata — "obstáculo à frente", "degrau detectado", etc.</div>
+    </div>
+    <div class="fc rv d2">
+      <div class="fstep">06 / REGISTRO</div>
+      <div class="fi"><svg viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></div>
+      <div class="ft">Dados & Firebase</div>
+      <div class="fd">IDs dos óculos, dados de usuários, eventos e logs de funcionamento são armazenados no Firebase para gestão e futura análise do sistema.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ PLANOS ═══ -->
+<section id="planos">
+  <div class="wrap" style="padding-bottom:7rem">
+    <div class="rv"><span class="sc">Planos</span><h2 class="st">Funcionalidade<br/><strong>em camadas.</strong></h2><p class="sdesc">O NeuroView foi pensado em dois níveis — uma base acessível e gratuita para mobilidade essencial, e um plano premium com recursos avançados de IA.</p></div>
+    <div class="plan-g">
+      <div class="plan plan-free rv">
+        <span class="plan-badge pb-free">Gratuito</span>
+        <div class="plan-price pp-free">R$ 0</div>
+        <div class="plan-sub">Funcionamento principal do dispositivo</div>
+        <ul class="plan-list">
+          <li><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Detecção de obstáculos em tempo real</li>
+          <li><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Reconhecimento de objetos básico</li>
+          <li><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Alertas por áudio imediatos</li>
+          <li><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Conexão com o aplicativo Android</li>
+          <li><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Cadastro do óculos via ID único</li>
+          <li><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Funcionamento completo offline (V1)</li>
+        </ul>
+        <button class="plan-btn pb-f">Começar grátis</button>
+      </div>
+      <div class="plan plan-prem rv d2">
+        <span class="plan-badge pb-prem">✦ Premium</span>
+        <div class="plan-price pp-prem">IA+</div>
+        <div class="plan-sub">Recursos avançados de inteligência artificial</div>
+        <ul class="plan-list">
+          <li><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Tudo do plano gratuito incluído</li>
+          <li><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Leitura de texto em tempo real (OCR)</li>
+          <li><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Detalhamento de objetos e contexto</li>
+          <li><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Reconhecimento facial de pessoas conhecidas</li>
+          <li><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Histórico de eventos e relatórios</li>
+          <li><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Atualizações de modelo IA em nuvem</li>
+        </ul>
+        <button class="plan-btn pb-p">Quero o Premium →</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ TECH STACK ═══ -->
+<section id="tech">
+  <div class="wrap" style="background:var(--s1);padding-top:7rem;padding-bottom:7rem">
+    <div class="rv"><span class="sc">Tecnologias</span><h2 class="st">Stack completo<br/><strong>do projeto IoT.</strong></h2></div>
+    <div class="tech-g">
+      <div class="tech-card rv">
+        <div class="tech-ico"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M8 12h.01M12 12h.01M16 12h.01"/></svg></div>
+        <div class="tech-n">ESP32-CAM</div>
+        <div class="tech-d">Microcontrolador com câmera OV2640 e Wi-Fi integrado — núcleo do hardware vestível</div>
+      </div>
+      <div class="tech-card rv d1">
+        <div class="tech-ico"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg></div>
+        <div class="tech-n">Android App</div>
+        <div class="tech-d">Recebe vídeo, executa IA, converte resultado em áudio e conecta com Firebase</div>
+      </div>
+      <div class="tech-card rv d2">
+        <div class="tech-ico"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg></div>
+        <div class="tech-n">Firebase</div>
+        <div class="tech-d">Banco de dados para IDs dos óculos, dados de usuários, eventos e logs do sistema</div>
+      </div>
+      <div class="tech-card rv d3">
+        <div class="tech-ico"><svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg></div>
+        <div class="tech-n">Modelo de IA</div>
+        <div class="tech-d">Detecção e classificação de objetos em tempo real a partir dos frames capturados</div>
+      </div>
+      <div class="tech-card rv">
+        <div class="tech-ico"><svg viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1" fill="currentColor"/></svg></div>
+        <div class="tech-n">Wi-Fi Access Point</div>
+        <div class="tech-d">Rede local gerada pelo ESP32 — sem necessidade de roteador externo para funcionar</div>
+      </div>
+      <div class="tech-card rv d1">
+        <div class="tech-ico"><svg viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg></div>
+        <div class="tech-n">Módulo MP3</div>
+        <div class="tech-d">Saída de áudio com frases pré-gravadas e síntese de voz para feedback imediato</div>
+      </div>
+      <div class="tech-card rv d2">
+        <div class="tech-ico"><svg viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></div>
+        <div class="tech-n">HC-SR04 Ultrassônico</div>
+        <div class="tech-d">Dois sensores nas extremidades para detecção lateral de proximidade em tempo real</div>
+      </div>
+      <div class="tech-card rv d3">
+        <div class="tech-ico"><svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg></div>
+        <div class="tech-n">Site IoT (esta página)</div>
+        <div class="tech-d">Interface web institucional como camada de divulgação e apresentação pública do projeto</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ EQUIPE ═══ -->
+<div class="wrap" id="equipe">
+  <div class="rv"><span class="sc">Integrantes</span><h2 class="st">A equipe por trás<br/><strong>do NeuroView.</strong></h2></div>
+  <div class="team-g">
+    <div class="tm rv">
+      <div class="tm-av">GC</div>
+      <div class="tm-n">Gabriel Costa De Jesus</div>
+      <div class="tm-r">Desenvolvimento</div>
+    </div>
+    <div class="tm rv d1">
+      <div class="tm-av">GL</div>
+      <div class="tm-n">Gabriel Lima Fratoni</div>
+      <div class="tm-r">Hardware & IoT</div>
+    </div>
+    <div class="tm rv d2">
+      <div class="tm-av">KS</div>
+      <div class="tm-n">Kailane Souza Araujo</div>
+      <div class="tm-r">Pesquisa & Documentação</div>
+    </div>
+    <div class="tm rv d3">
+      <div class="tm-av">RC</div>
+      <div class="tm-n">Ryan Cerqueira Brandão</div>
+      <div class="tm-r">Firmware & Sensores</div>
+    </div>
+    <div class="tm rv d4">
+      <div class="tm-av">PE</div>
+      <div class="tm-n">Pablo Estevam Lima da Silva</div>
+      <div class="tm-r">App Mobile & IA</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ CTA ═══ -->
+<section id="cta">
+  <div class="cta-grid"></div>
+  <img class="ctalogo rv" src="images/ChatGPT_Image_14_de_mai._de_2026__08_44_04-removebg-preview (1).png" alt="NEUROVIEW"/>
+  <h2 class="ctat rv">Tecnologia que<br/><strong>transforma vidas.</strong></h2>
+  <p class="ctas rv">Um projeto desenvolvido com propósito — para que deficiência visual não seja barreira para a independência e a confiança no dia a dia.</p>
+  <button class="bp rv">Conhecer o NeuroView →</button>
+</section>
+
+<!-- ═══ FOOTER ═══ -->
+<footer>
+  <div class="ft">
+    <div class="fb2">
+      <img src="images/ChatGPT_Image_14_de_mai._de_2026__08_44_04-removebg-preview (1).png" alt="NEUROVIEW"/>
+      <p>Óculos sensorial inteligente para pessoas com deficiência visual.</p>
+    </div>
+    <div class="fcols">
+      <div class="fcol">
+        <h4>Projeto</h4>
+        <ul>
+          <li><a href="#">Visão geral</a></li>
+          <li><a href="#">Hardware</a></li>
+          <li><a href="#">Versões V1 / V2</a></li>
+          <li><a href="#">Planos</a></li>
+        </ul>
+      </div>
+      <div class="fcol">
+        <h4>Técnico</h4>
+        <ul>
+          <li><a href="#">Documentação</a></li>
+          <li><a href="#">Arquitetura IoT</a></li>
+          <li><a href="#">API Firebase</a></li>
+        </ul>
+      </div>
+      <div class="fcol">
+        <h4>Equipe</h4>
+        <ul>
+          <li><a href="#">Integrantes</a></li>
+          <li><a href="#">Sobre o projeto</a></li>
+          <li><a href="#">Contato</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="fbot">
+    <span class="fcopy">© 2025 NEUROVIEW — Projeto IoT Acadêmico. Todos os direitos reservados.</span>
+    <div class="flinks">
+      <a href="#">Privacidade</a><a href="#">LGPD</a><a href="#">Termos</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+// Cursor
+const cur=document.getElementById('cur'),curR=document.getElementById('curR');
+document.addEventListener('mousemove',e=>{
+  cur.style.left=e.clientX+'px';cur.style.top=e.clientY+'px';
+  setTimeout(()=>{curR.style.left=e.clientX+'px';curR.style.top=e.clientY+'px';},60);
+});
+document.querySelectorAll('a,button').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{cur.style.width='4px';cur.style.height='4px';curR.style.width='48px';curR.style.height='48px';curR.style.borderColor='rgba(58,154,245,.65)';});
+  el.addEventListener('mouseleave',()=>{cur.style.width='9px';cur.style.height='9px';curR.style.width='34px';curR.style.height='34px';curR.style.borderColor='rgba(58,154,245,.32)';});
+});
+
+// Scroll reveal
+const obs=new IntersectionObserver(e=>{
+  e.forEach(x=>{if(x.isIntersecting){x.target.classList.add('on');obs.unobserve(x.target);}});
+},{threshold:.08});
+document.querySelectorAll('.rv').forEach(el=>obs.observe(el));
+
+// Counters
+document.querySelectorAll('.sn').forEach(el=>{
+  const cObs=new IntersectionObserver(entries=>{
+    if(!entries[0].isIntersecting)return;
+    const t=parseFloat(el.dataset.t),d=parseInt(el.dataset.d),dur=1600,step=16,steps=dur/step;let c=0;
+    const timer=setInterval(()=>{c++;const p=1-Math.pow(1-c/steps,3),v=t*p;
+      el.textContent=d>0?v.toFixed(d):Math.round(v).toLocaleString('pt-BR');
+      if(c>=steps){el.textContent=d>0?t.toFixed(d):t.toLocaleString('pt-BR');clearInterval(timer);}
+    },step);
+    cObs.unobserve(el);
+  },{threshold:.5});
+  cObs.observe(el);
+});
+
+// Nav scroll
+window.addEventListener('scroll',()=>{
+  document.getElementById('nav').style.background=window.scrollY>80?'rgba(0,0,0,.92)':'rgba(0,0,0,.7)';
+});
+
+// Hero parallax
+window.addEventListener('scroll',()=>{
+  const p=document.querySelector('.hprod');
+  if(p)p.style.transform=`translateY(${window.scrollY*.1}px)`;
+});
+</script>
+</body>
+</html>
